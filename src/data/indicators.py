@@ -1,2 +1,43 @@
-"""Technical indicator calculations are introduced in Phase 1."""
+"""Technical indicators used by the Phase 1 strategy."""
 
+from __future__ import annotations
+
+import pandas as pd
+
+
+REQUIRED_OHLCV_COLUMNS = ("timestamp", "open", "high", "low", "close", "volume")
+
+
+def ohlcv_frame(rows: list[list[float]]) -> pd.DataFrame:
+    frame = pd.DataFrame(rows, columns=REQUIRED_OHLCV_COLUMNS)
+    if frame.empty:
+        return frame
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], unit="ms", utc=True)
+    return frame
+
+
+def add_indicators(frame: pd.DataFrame) -> pd.DataFrame:
+    """Return a copy with RSI, MACD, EMAs and Bollinger Bands."""
+    if "close" not in frame:
+        raise ValueError("frame must contain a close column")
+    result = frame.copy()
+    close = result["close"].astype(float)
+
+    delta = close.diff()
+    gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+    rs = gain / loss.replace(0, float("nan"))
+    result["rsi_14"] = (100 - (100 / (1 + rs))).fillna(100).where(gain.notna())
+
+    result["ema_20"] = close.ewm(span=20, adjust=False).mean()
+    result["ema_50"] = close.ewm(span=50, adjust=False).mean()
+    ema_12 = close.ewm(span=12, adjust=False).mean()
+    ema_26 = close.ewm(span=26, adjust=False).mean()
+    result["macd"] = ema_12 - ema_26
+    result["macd_signal"] = result["macd"].ewm(span=9, adjust=False).mean()
+    middle = close.rolling(20).mean()
+    deviation = close.rolling(20).std(ddof=0)
+    result["bb_middle"] = middle
+    result["bb_upper"] = middle + 2 * deviation
+    result["bb_lower"] = middle - 2 * deviation
+    return result

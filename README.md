@@ -37,6 +37,16 @@ Testler dış servislere bağlanmadan çalışır:
 pytest -q
 ```
 
+## Faz 1 backtest
+
+Son 365 günlük BTC/USDT mumlarını kullanarak indikatör stratejisini çalıştırın:
+
+```powershell
+python -m src.backtest.runner --symbol BTC/USDT --timeframe 1d --days 365
+```
+
+Sonuca `total_trades`, `win_rate`, `pnl`, `average_return` ve `max_drawdown` dahildir. Metrikleri Supabase `performance` tablosuna `period=backtest` ile yazmak için `.env` içindeki Supabase değerlerini tanımlayıp `--save` ekleyin. Strateji sinyali bir mum kapanınca hesaplanır ve yalnızca sonraki mumun açılışında uygulanır; böylece ileriye bakma yanlılığı önlenir.
+
 ## Güvenlik kontrol listesi
 
 - Binance anahtarında yalnızca **Spot Trading** iznini açın.
