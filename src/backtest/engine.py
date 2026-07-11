@@ -38,7 +38,7 @@ def run_backtest(
         raise ValueError(f"at least {minimum} candles are required")
     data["signal"] = data.apply(lambda row: indicator_signal(row, config), axis=1)
 
-    cash, quantity, entry_cost, entry_price = initial_balance, 0.0, 0.0, 0.0
+    cash, quantity, entry_cost, entry_price, peak_close = initial_balance, 0.0, 0.0, 0.0, 0.0
     returns: list[float] = []
     equity_curve: list[float] = [initial_balance]
     # A signal generated at candle i is executed at candle i+1 open.
@@ -50,18 +50,25 @@ def run_backtest(
         risk_exit = quantity > 0 and (
             prior_close <= entry_price * (1 - config.stop_loss)
             or prior_close >= entry_price * (1 + config.take_profit)
+            or prior_close <= peak_close * (1 - config.trailing_stop)
         )
         if prior_signal == "buy" and quantity == 0 and price > 0:
-            entry_cost = cash * config.position_size
+            atr_pct = float(data.iloc[index - 1].get("atr_pct", config.volatility_target))
+            volatility_size = config.volatility_target / atr_pct if atr_pct > 0 else config.position_size
+            effective_size = min(config.position_size, volatility_size)
+            entry_cost = cash * effective_size
             entry_price = price
+            peak_close = price
             quantity = entry_cost * (1 - fee_rate) / price
             cash -= entry_cost
         elif quantity > 0 and (prior_signal == "sell" or risk_exit):
             proceeds = quantity * price * (1 - fee_rate)
             returns.append((proceeds - entry_cost) / entry_cost)
             cash += proceeds
-            quantity, entry_cost, entry_price = 0.0, 0.0, 0.0
+            quantity, entry_cost, entry_price, peak_close = 0.0, 0.0, 0.0, 0.0
         equity_curve.append(cash + quantity * current_close)
+        if quantity > 0:
+            peak_close = max(peak_close, current_close)
 
     if quantity > 0:
         proceeds = quantity * float(data.iloc[-1]["close"]) * (1 - fee_rate)

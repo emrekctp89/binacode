@@ -40,4 +40,16 @@ def add_indicators(frame: pd.DataFrame) -> pd.DataFrame:
     result["bb_middle"] = middle
     result["bb_upper"] = middle + 2 * deviation
     result["bb_lower"] = middle - 2 * deviation
+    if {"high", "low"} <= set(result.columns):
+        previous_close = close.shift(1)
+        true_range = pd.concat(
+            [
+                result["high"].astype(float) - result["low"].astype(float),
+                (result["high"].astype(float) - previous_close).abs(),
+                (result["low"].astype(float) - previous_close).abs(),
+            ],
+            axis=1,
+        ).max(axis=1)
+        result["atr_14"] = true_range.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+        result["atr_pct"] = result["atr_14"] / close
     return result

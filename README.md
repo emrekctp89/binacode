@@ -55,6 +55,8 @@ Optimizer; EMA dönemleri, RSI giriş eşiği, stop-loss, take-profit ve pozisyo
 
 Backtest ayrıca aynı dönemin buy-and-hold getirisini ve stratejinin buna göre fazla getirisini raporlar. Faz 2 kabul kapısı en az iki varlığın ayrılmış test döneminde ayrı ayrı şu koşulları sağlamasını ister: en az 5 işlem, pozitif PnL, pozitif ortalama işlem getirisi ve en fazla `%10` drawdown. Tek bir varlıktaki iyi sonuç geçiş için yeterli değildir.
 
+Risk motoru ayrıca ATR yüzdesine göre pozisyonu otomatik küçültür ve en yüksek kapanıştan itibaren trailing stop uygular. `optimize_shared` aynı konfigürasyonu birden fazla varlığın eğitim verisinde seçebilir; böylece her coin için ayrı parametre ezberlenmesi engellenir.
+
 Sonuca `total_trades`, `win_rate`, `pnl`, `average_return` ve `max_drawdown` dahildir. Metrikleri Supabase `performance` tablosuna `period=backtest` ile yazmak için `.env` içindeki Supabase değerlerini tanımlayıp `--save` ekleyin. Strateji sinyali bir mum kapanınca hesaplanır ve yalnızca sonraki mumun açılışında uygulanır; böylece ileriye bakma yanlılığı önlenir.
 
 ## Güvenlik kontrol listesi

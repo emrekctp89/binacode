@@ -14,6 +14,8 @@ class StrategyConfig:
     stop_loss: float = 0.08
     take_profit: float = 0.20
     position_size: float = 0.50
+    trailing_stop: float = 0.10
+    volatility_target: float = 0.03
 
     def __post_init__(self) -> None:
         if not 1 < self.fast_ema < self.slow_ema:
@@ -22,6 +24,8 @@ class StrategyConfig:
             raise ValueError("stop_loss and take_profit must be between 0 and 1")
         if not 0 < self.position_size <= 1:
             raise ValueError("position_size must be between 0 and 1")
+        if not 0 < self.trailing_stop < 1 or not 0 < self.volatility_target < 1:
+            raise ValueError("trailing_stop and volatility_target must be between 0 and 1")
 
 
 def prepare_strategy_data(frame: pd.DataFrame, config: StrategyConfig) -> pd.DataFrame:

@@ -8,5 +8,5 @@ def test_indicators_are_added_without_mutating_input() -> None:
     frame = ohlcv_frame(rows)
     result = add_indicators(frame)
     assert "rsi_14" not in frame
-    assert {"rsi_14", "macd", "ema_20", "ema_50", "bb_upper", "bb_lower"} <= set(result.columns)
+    assert {"rsi_14", "macd", "ema_20", "ema_50", "bb_upper", "bb_lower", "atr_14", "atr_pct"} <= set(result.columns)
     assert pd.notna(result.iloc[-1]["rsi_14"])
