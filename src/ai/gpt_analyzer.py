@@ -15,7 +15,7 @@ async def analyze(snapshot: dict[str, object]) -> Analysis:
         response = await client.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
-            json={"model": os.getenv("OPENAI_MODEL", "gpt-4.1-mini"), "messages": [{"role": "user", "content": analysis_prompt(snapshot)}], "temperature": 0},
+            json={"model": os.getenv("OPENAI_MODEL", "gpt-5.4-mini"), "messages": [{"role": "user", "content": analysis_prompt(snapshot)}]},
         )
         response.raise_for_status()
         return Analysis.from_text("openai", response.json()["choices"][0]["message"]["content"])

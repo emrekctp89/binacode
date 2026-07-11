@@ -15,7 +15,7 @@ async def analyze(snapshot: dict[str, object]) -> Analysis:
         response = await client.post(
             "https://api.x.ai/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
-            json={"model": os.getenv("XAI_MODEL", "grok-3-mini"), "messages": [{"role": "user", "content": analysis_prompt(snapshot)}], "temperature": 0},
+            json={"model": os.getenv("XAI_MODEL", "grok-4.3"), "messages": [{"role": "user", "content": analysis_prompt(snapshot)}], "temperature": 0},
         )
         response.raise_for_status()
         return Analysis.from_text("xai", response.json()["choices"][0]["message"]["content"])
