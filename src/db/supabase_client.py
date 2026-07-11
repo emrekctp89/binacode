@@ -22,6 +22,9 @@ def save_performance(metrics: dict[str, object]) -> dict[str, object]:
         "pnl": metrics["pnl"],
         "average_return": metrics.get("average_return", 0),
         "max_drawdown": metrics.get("max_drawdown", 0),
+        "strategy_return": metrics.get("strategy_return", 0),
+        "benchmark_return": metrics.get("benchmark_return", 0),
+        "excess_return": metrics.get("excess_return", 0),
     }
     response = get_supabase_client().table("performance").insert(payload).execute()
     return response.data[0] if response.data else payload

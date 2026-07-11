@@ -44,6 +44,9 @@ create table if not exists performance (
   pnl numeric not null default 0,
   average_return numeric not null default 0,
   max_drawdown numeric not null default 0 check (max_drawdown >= 0),
+  strategy_return numeric not null default 0,
+  benchmark_return numeric not null default 0,
+  excess_return numeric not null default 0,
   calculated_at timestamptz not null default now()
 );
 
@@ -53,3 +56,6 @@ create index if not exists trades_approval_id_idx on trades(approval_id);
 -- Safe to run when upgrading an existing Phase 0 database.
 alter table performance add column if not exists average_return numeric not null default 0;
 alter table performance add column if not exists max_drawdown numeric not null default 0 check (max_drawdown >= 0);
+alter table performance add column if not exists strategy_return numeric not null default 0;
+alter table performance add column if not exists benchmark_return numeric not null default 0;
+alter table performance add column if not exists excess_return numeric not null default 0;

@@ -53,6 +53,8 @@ python -m src.backtest.runner --symbol BTC/USDT --timeframe 1d --days 730 --opti
 
 Optimizer; EMA dönemleri, RSI giriş eşiği, stop-loss, take-profit ve pozisyon büyüklüğünü eğitim bölümünde değerlendirir. Test bölümü seçim sürecine katılmaz. Pozisyon başına varsayılan sermaye kullanımı `%50`, stop-loss `%8` ve take-profit `%20` ile sınırlandırılmıştır. Pozitif eğitim sonucu tek başına paper trading'e geçiş kriteri değildir.
 
+Backtest ayrıca aynı dönemin buy-and-hold getirisini ve stratejinin buna göre fazla getirisini raporlar. Faz 2 kabul kapısı en az iki varlığın ayrılmış test döneminde ayrı ayrı şu koşulları sağlamasını ister: en az 5 işlem, pozitif PnL, pozitif ortalama işlem getirisi ve en fazla `%10` drawdown. Tek bir varlıktaki iyi sonuç geçiş için yeterli değildir.
+
 Sonuca `total_trades`, `win_rate`, `pnl`, `average_return` ve `max_drawdown` dahildir. Metrikleri Supabase `performance` tablosuna `period=backtest` ile yazmak için `.env` içindeki Supabase değerlerini tanımlayıp `--save` ekleyin. Strateji sinyali bir mum kapanınca hesaplanır ve yalnızca sonraki mumun açılışında uygulanır; böylece ileriye bakma yanlılığı önlenir.
 
 ## Güvenlik kontrol listesi

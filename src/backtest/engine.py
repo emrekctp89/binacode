@@ -16,6 +16,9 @@ class BacktestResult:
     pnl: float
     average_return: float
     max_drawdown: float
+    strategy_return: float
+    benchmark_return: float
+    excess_return: float
 
     def to_dict(self) -> dict[str, str | int | float]:
         return asdict(self)
@@ -69,6 +72,11 @@ def run_backtest(
     equity = pd.Series(equity_curve, dtype=float)
     drawdown = equity / equity.cummax() - 1
     total = len(returns)
+    strategy_return = (cash / initial_balance - 1) * 100
+    benchmark_return = (
+        (float(data.iloc[-1]["close"]) * (1 - fee_rate))
+        / (float(data.iloc[1]["open"]) / (1 - fee_rate)) - 1
+    ) * 100
     return BacktestResult(
         period="backtest",
         total_trades=total,
@@ -76,4 +84,7 @@ def run_backtest(
         pnl=round(cash - initial_balance, 8),
         average_return=round((sum(returns) / total * 100) if total else 0.0, 5),
         max_drawdown=round(abs(float(drawdown.min())) * 100, 5),
+        strategy_return=round(strategy_return, 5),
+        benchmark_return=round(benchmark_return, 5),
+        excess_return=round(strategy_return - benchmark_return, 5),
     )
