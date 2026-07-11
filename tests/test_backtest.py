@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from src.backtest.engine import run_backtest
+from src.backtest.strategy import StrategyConfig
 
 
 def price_frame(count: int = 120) -> pd.DataFrame:
@@ -23,13 +24,13 @@ def test_backtest_returns_all_required_metrics() -> None:
 
 def test_backtest_executes_signal_on_following_open(monkeypatch: pytest.MonkeyPatch) -> None:
     signals = iter(["hold"] * 50 + ["buy", "hold", "sell"] + ["hold"] * 67)
-    monkeypatch.setattr("src.backtest.engine.indicator_signal", lambda row: next(signals))
+    monkeypatch.setattr("src.backtest.engine.indicator_signal", lambda row, config: next(signals))
     frame = price_frame()
     frame.loc[51, "open"] = 100
     frame.loc[53, "open"] = 110
-    result = run_backtest(frame, fee_rate=0)
+    result = run_backtest(frame, fee_rate=0, config=StrategyConfig(stop_loss=0.99, take_profit=0.99))
     assert result.total_trades == 1
-    assert result.pnl == pytest.approx(1000)
+    assert result.pnl == pytest.approx(500)
 
 
 def test_backtest_rejects_too_little_history() -> None:

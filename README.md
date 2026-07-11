@@ -45,6 +45,14 @@ Son 365 günlük BTC/USDT mumlarını kullanarak indikatör stratejisini çalı�
 python -m src.backtest.runner --symbol BTC/USDT --timeframe 1d --days 365
 ```
 
+Parametreleri ilk `%70` üzerinde seçip dokunulmamış son `%30` üzerinde raporlamak için:
+
+```powershell
+python -m src.backtest.runner --symbol BTC/USDT --timeframe 1d --days 730 --optimize
+```
+
+Optimizer; EMA dönemleri, RSI giriş eşiği, stop-loss, take-profit ve pozisyon büyüklüğünü eğitim bölümünde değerlendirir. Test bölümü seçim sürecine katılmaz. Pozisyon başına varsayılan sermaye kullanımı `%50`, stop-loss `%8` ve take-profit `%20` ile sınırlandırılmıştır. Pozitif eğitim sonucu tek başına paper trading'e geçiş kriteri değildir.
+
 Sonuca `total_trades`, `win_rate`, `pnl`, `average_return` ve `max_drawdown` dahildir. Metrikleri Supabase `performance` tablosuna `period=backtest` ile yazmak için `.env` içindeki Supabase değerlerini tanımlayıp `--save` ekleyin. Strateji sinyali bir mum kapanınca hesaplanır ve yalnızca sonraki mumun açılışında uygulanır; böylece ileriye bakma yanlılığı önlenir.
 
 ## Güvenlik kontrol listesi
