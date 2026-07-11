@@ -16,6 +16,7 @@ class StrategyConfig:
     position_size: float = 0.50
     trailing_stop: float = 0.10
     volatility_target: float = 0.03
+    adx_min: float = 20.0
 
     def __post_init__(self) -> None:
         if not 1 < self.fast_ema < self.slow_ema:
@@ -26,6 +27,8 @@ class StrategyConfig:
             raise ValueError("position_size must be between 0 and 1")
         if not 0 < self.trailing_stop < 1 or not 0 < self.volatility_target < 1:
             raise ValueError("trailing_stop and volatility_target must be between 0 and 1")
+        if not 0 <= self.adx_min <= 100:
+            raise ValueError("adx_min must be between 0 and 100")
 
 
 def prepare_strategy_data(frame: pd.DataFrame, config: StrategyConfig) -> pd.DataFrame:
@@ -37,10 +40,14 @@ def prepare_strategy_data(frame: pd.DataFrame, config: StrategyConfig) -> pd.Dat
 
 
 def indicator_signal(row: pd.Series, config: StrategyConfig = StrategyConfig()) -> str:
-    required = ("rsi_14", "ema_fast", "ema_slow", "macd", "macd_signal")
+    required = ("rsi_14", "ema_fast", "ema_slow", "macd", "macd_signal", "adx_14")
     if any(pd.isna(row.get(name)) for name in required):
         return "hold"
-    bullish = row["ema_fast"] > row["ema_slow"] and row["macd"] > row["macd_signal"]
+    bullish = (
+        row["ema_fast"] > row["ema_slow"]
+        and row["macd"] > row["macd_signal"]
+        and row["adx_14"] >= config.adx_min
+    )
     if bullish and row["rsi_14"] < config.rsi_entry_max:
         return "buy"
     if row["rsi_14"] > config.rsi_exit or row["ema_fast"] < row["ema_slow"]:

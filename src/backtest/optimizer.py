@@ -25,9 +25,9 @@ class SharedOptimizationResult:
 
 def candidate_configs(max_slow: int = 101) -> list[StrategyConfig]:
     return [
-        StrategyConfig(fast, slow, rsi, 75, stop, target, size, trail, 0.03)
-        for fast, slow, rsi, stop, target, size, trail in product(
-            (10, 20), (50, 100), (60, 70), (0.05, 0.08), (0.25, 0.50), (0.25, 0.50), (0.08, 0.12)
+        StrategyConfig(fast, slow, rsi, 75, stop, target, size, trail, 0.03, adx)
+        for fast, slow, rsi, stop, target, size, trail, adx in product(
+            (10, 20), (50, 100), (60, 70), (0.05, 0.08), (0.25, 0.50), (0.25,), (0.08, 0.12), (15, 20, 25)
         )
         if fast < slow and slow < max_slow
     ]

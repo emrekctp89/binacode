@@ -52,4 +52,14 @@ def add_indicators(frame: pd.DataFrame) -> pd.DataFrame:
         ).max(axis=1)
         result["atr_14"] = true_range.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
         result["atr_pct"] = result["atr_14"] / close
+        high_delta = result["high"].astype(float).diff()
+        low_delta = -result["low"].astype(float).diff()
+        plus_dm = high_delta.where((high_delta > low_delta) & (high_delta > 0), 0.0)
+        minus_dm = low_delta.where((low_delta > high_delta) & (low_delta > 0), 0.0)
+        plus_di = 100 * plus_dm.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean() / result["atr_14"]
+        minus_di = 100 * minus_dm.ewm(alpha=1 / 14, adjust=False, min_periods=14).mean() / result["atr_14"]
+        denominator = (plus_di + minus_di).replace(0, float("nan"))
+        result["adx_14"] = (100 * (plus_di - minus_di).abs() / denominator).ewm(
+            alpha=1 / 14, adjust=False, min_periods=14
+        ).mean()
     return result
